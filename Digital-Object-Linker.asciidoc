@@ -1,0 +1,135 @@
+## Ideas for Displaying Your Images
+
+### To display the image thumbnails on the item browse list:
+
+1. Under each theme, copy the **application/views/scripts/items/browse.php** file to the theme's item/ directory (create it if one doesn't exist).
+This will cause the browse.php to be overridden.
+
+2. Add this line of code to the desired location for the thumbnail:
+
+    <div class="item-relation">
+    <?php $relations = metadata('item',array('Dublin Core','Relation'), array('all'=>true, 'no_filter'=>true));
+     if (!is_null($relations))
+     {
+         $fulllink = NULL;
+         $thumblink = NULL;
+    	 foreach ($relations as $relation)
+    	 {
+               //If the relation has a full string, check to see if it has a thumb relation.  If so, then 
+               //display the thumb and link it out to the full image.  Otherwise just make it a link.
+               if (preg_match(get_option('digitalobjectlinkerplugin_preg_full_image_string'), $relation)) {
+                     //Strip the full: from the text.
+                     $fulllink = substr($relation, strlen(get_option('digitalobjectlinkerplugin_full_image_tag')));
+                }
+                //If the relation is not a thumb or full string, then just return the text.  
+                elseif (preg_match(get_option('digitalobjectlinkerplugin_preg_thumb_string'), $relation))
+                {
+                    //Create a thumb image that links out to the full image.
+                    $thumblink = substr($relation, strlen(Dget_option('digitalobjectlinkerplugin_thumb_tag')));			
+                }
+         }
+         if (!is_null($thumblink) && !is_null($fulllink))
+         {
+                $width = is_admin_theme() ? get_option('digitalobjectlinkerplugin_width_admin') : get_option('digitalobjectlinkerplugin_width_public');
+                if(isset($_SERVER['QUERY_STRING']) && !empty($_SERVER['QUERY_STRING']))
+                {
+                      $searchlink = record_url('item').'?' . $_SERVER['QUERY_STRING'];
+                      echo '<a href="'.$searchlink.'">'. "<img src=\"" . $thumblink . "\" alt=\"" . $thumblink . "\" width=\"" . $width . "\"></img></a>";
+                }
+                else
+                {
+                      echo link_to_item("<img src=\"" . $thumblink . "\" alt=\"" . $thumblink . "\" width=\"" . $width . "\"></img>");
+                }
+     }
+     ?>
+     </div>`
+    
+### To display the DRS thumbnails on the collections browse list:
+
+Copy the **application/views/scripts/collections/show.php** file to the theme's collections/ directory (create it if one doesn't exist) and place the same
+code from the browse.php above in it.
+    
+NOTE: The filter created in the DigitalObjectLinkerPlugin will not work on the relation field here because of the no_filter=>true parameter being passed.
+The reason for this is so that the image in the browse section can link directly to the item.
+
+Theme CSS updates:
+
+**Berlin**: Add or modify the **css/style.css** with the following changes:
+      .browse .item-relation {
+          float: left;
+          width: 150px;
+          min-height: 5px;
+          margin-right: 10px;
+          text-align: center;
+      }
+			  
+     .browse .item-relation img {
+          height: auto;
+          width: 100px;
+     }
+			  
+     #collection-items .item-relation {
+          float: left;
+          width: 100px;
+          min-height: 5px;
+          margin-right: 20px;
+          margin-bottom: 5px;
+          text-align: center;
+     }
+			  
+    #collection-items .item-relation img {
+         float:none;
+         height: auto;
+         width: 100px;
+    }			  
+			  
+			  
+These changes make the image float to the left of the titles (or a space will be displayed if no image exists).
+
+
+### To display the image above the title in the item displays 
+
+1. Make a copy of the **application/common/record-metadata.php** and place it under the THEME/common directory.
+
+2. Add this code to the very top of the record-metadata.php file to display the image above the title
+
+     <?php 
+     $record = NULL;
+     //Get the record from either the item or collection level
+     try {
+          $record = get_current_record('item');
+     }
+     catch (Exception $e)
+     {
+          //If an attempt to get the item throws and exception,
+          //move to the collection level
+          try {
+               $record = get_current_record('collection');
+          }
+          catch (Exception $e)
+          {
+             $record = NULL;
+          }
+     }
+     if (!is_null($record))
+     {
+          $relations = metadata($record, array('Dublin Core','Relation'), array('all'=>true));
+          foreach ($relations as $relation)
+          {	
+               if (preg_match("/<img/", $relation))
+               {
+                    echo "<div class=\"item-relation\">";
+                    echo $relation;
+                     echo "</div>";
+               }
+         }
+     }
+     ?>
+
+3. Add this to the style.css:
+
+    .show .item-relation img {
+        width: 150px;
+        height: 150px;
+        margin-bottom: 10px;
+    }
