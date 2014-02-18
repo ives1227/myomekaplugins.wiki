@@ -25,7 +25,7 @@ This will cause the browse.php to be overridden.
                 elseif (preg_match(get_option('digitalobjectlinkerplugin_preg_thumb_string'), $relation))
                 {
                     //Create a thumb image that links out to the full image.
-                    $thumblink = substr($relation, strlen(Dget_option('digitalobjectlinkerplugin_thumb_tag')));			
+                    $thumblink = substr($relation, strlen(get_option('digitalobjectlinkerplugin_thumb_tag')));			
                 }
          }
          if (!is_null($thumblink) && !is_null($fulllink))
