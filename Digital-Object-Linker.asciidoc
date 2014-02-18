@@ -40,6 +40,7 @@ This will cause the browse.php to be overridden.
                 {
                       echo link_to_item("<img src=\"" . $thumblink . "\" alt=\"" . $thumblink . "\" width=\"" . $width . "\"></img>");
                 }
+           }
      }
      ?>
      </div>`
