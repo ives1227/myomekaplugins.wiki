@@ -43,7 +43,7 @@ This will cause the browse.php to be overridden.
            }
      }
      ?>
-     </div>`
+     </div>
     
 ### To display the DRS thumbnails on the collections browse list:
 
