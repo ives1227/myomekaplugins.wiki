@@ -56,7 +56,8 @@ The reason for this is so that the image in the browse section can link directly
 Theme CSS updates:
 
 **Berlin**: Add or modify the **css/style.css** with the following changes:
-      .browse .item-relation {
+      
+     .browse .item-relation {
           float: left;
           width: 150px;
           min-height: 5px;
