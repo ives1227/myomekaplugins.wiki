@@ -1,14 +1,122 @@
-## Ideas for Displaying Your Images
+## Ideas for Displaying Your Images (version 2.0.0)
+
+In version 2.0.0, the URIs are stored in a database to improve performance when accessing them.  It also allows a third URI that links out to an external link.  Below are demonstrations on how the URIs can be accessed and used to display external images.
+
+*Note:* No CSS is included here.  It will be up to you to modify your CSS display the images in a way that is necessary for your use.
+
+In your theme, create and/or modify the functions.php file to support access to your uris from the database by adding this function:
+
+----
+    <?php
+    function get_external_images($item) {
+	$select = get_db()->getTable('ExternalImages')->getSelect();
+	$recordid = get_db()->getAdapter()->quote($item->id, "INTEGER");
+	$select->where("omeka_id = " . $recordid);
+	
+	$rows = get_db()->fetchAll($select);
+	$externalimages = array();
+	if (!is_null($rows))
+	{
+		foreach ($rows as $row)
+		{
+			$externalimages[]= array('thumb' => $row['thumbnail_uri'], 'full'=>$row['full_uri'], 'linkto'=>$row['linkto_uri'], 'width'=>$row['width'], 'height'=>$row['height']);
+		}
+	}
+	return $externalimages;
+    }
+    ?>
+----
 
 ### To display the image thumbnails on the item browse list:
 
-1. Under each theme, copy the **application/views/scripts/items/browse.php** file to the theme's item/ directory (create it if one doesn't exist).
+This code could be used in place of or in addition to the existing code that displays thumbnails that have been uploaded to the server via the Omeka interface. *Note:* This assumes you already retrieved the $item variable from the namespace.
+
+Under each theme, copy the **application/views/scripts/items/browse.php** file to the theme's item/ directory (create it if one doesn't exist).
+This will cause the browse.php to be overridden.
+In this example, the thumb image is displayed and it links to the full item record when clicked. *linkto* is not used in this example
+
+----
+    <?php
+    $externalimages = get_external_images($item);
+
+    $fulllink = NULL;
+	$thumblink = NULL;
+	if (!empty($externalimages))
+	{
+		$firstimage = current($externalimages);
+		$fulllink = $firstimage['full'];
+		$thumblink = $firstimage['thumb'];
+		
+                $fullimagewidth = $firstimage['width'];
+		$fullimageheight = $firstimage['height'];
+		
+		$size = get_option('digitalobjectlinkerplugin_width_public');
+
+		if (!empty($thumblink))
+		{
+			if ($fullimagewidth > $fullimageheight)
+			{
+				$link = "<div class=\"item-relation\">" . link_to_item("<img src=\"" . $thumblink . "\" alt=\"" . $thumblink .  "\" width=\"$size\"/>") . "</div>";
+				
+			}
+			else {
+				$link = "<div class=\"item-relation\">" . link_to_item ("<img src=\"" . $thumblink . "\" alt=\"" . $thumblink .  "\" height=\"$size\"/>") . "</div>";
+			}
+			return $link;
+		}
+		elseif (!empty($fulllink))
+		{
+			if ($fullimagewidth > $fullimageheight)
+			{
+				return "<div class=\"item-relation\">" . link_to_item ("<img src=\"" . $fulllink . "\" alt=\"" . $fulllink .  "\" width=\"$size\"/>") . "</div>";
+			}
+			else {
+				return "<div class=\"item-relation\">" . link_to_item("<img src=\"" . $fulllink . "\" alt=\"" . $fulllink .  "\" height=\"$size\"/>") . "</div>";
+			}
+		}
+	}
+    ?>
+----
+
+### To display the image thumbnails on the item/show page:
+This code could be used to display a large image on top of or on the side of the other metadata.  In this example, the full image is displayed and it links out to the external ‘linkto’ link.
+
+* Make a copy of the **application/common/record-metadata.php** and place it under the THEME/common directory.
+* Add this code to the code where you wish to display your image. *Note:* This assumes that you already retrieved the $record variable from the namespace.
+
+----
+    $externalimages = get_external_images($record);
+
+    foreach ($externalimages as $externalimage)
+    {
+		$fulllink = $externalimage['full'];
+		$linkto = $externalimage['linkto'];
+		$imagewidth = $externalimage['width'];
+		$imageheight = $externalimage['height'];
+		
+		$size = get_option('digitalobjectlinkerplugin_items_page_width_public');
+		
+		if (!is_null($linkto) && !is_null($fulllink))
+		{
+			echo "<div class\”someclass\"><a href=\"" . $linkto . "\" target=\"_blank\"><img src=\"" . $fulllink . "\" alt=\"" . $fulllink . "\" max-height=\"" . $size . "\"/></a></div>";
+                }
+    }
+----
+
+
+## Ideas for Displaying Your Images (version 1.0.0)
+
+### To display the image thumbnails on the item browse list:
+
+Under each theme, copy the **application/views/scripts/items/browse.php** file to the theme's item/ directory (create it if one doesn't exist).
 This will cause the browse.php to be overridden.
 
-2. Add this line of code to the desired location for the thumbnail:
+Add this line of code to the desired location for the thumbnail:
 
+----
     <div class="item-relation">
-    <?php $relations = metadata('item',array('Dublin Core','Relation'), array('all'=>true, 'no_filter'=>true));
+    <?php 
+     $relations = metadata('item',array('Dublin Core','Relation'), array('all'=>true, 'no_filter'=>true));
      if (!is_null($relations))
      {
          $fulllink = NULL;
@@ -44,7 +152,8 @@ This will cause the browse.php to be overridden.
      }
      ?>
      </div>
-    
+----
+   
 ### To display the DRS thumbnails on the collections browse list:
 
 Copy the **application/views/scripts/collections/show.php** file to the theme's collections/ directory (create it if one doesn't exist) and place the same
@@ -55,8 +164,8 @@ The reason for this is so that the image in the browse section can link directly
 
 Theme CSS updates:
 
-**Berlin**: Add or modify the **css/style.css** with the following changes:
-      
+   **Berlin**: Add or modify the **css/style.css** with the following changes:
+   ----     
      .browse .item-relation {
           float: left;
           width: 150px;
@@ -84,17 +193,17 @@ Theme CSS updates:
          height: auto;
          width: 100px;
     }			  
-			  
+----		  
 			  
 These changes make the image float to the left of the titles (or a space will be displayed if no image exists).
 
 
 ### To display the image above the title in the item displays 
 
-1. Make a copy of the **application/common/record-metadata.php** and place it under the THEME/common directory.
+* Make a copy of the **application/common/record-metadata.php** and place it under the THEME/common directory.
+* Add this code to the very top of the record-metadata.php file to display the image above the title
 
-2. Add this code to the very top of the record-metadata.php file to display the image above the title
-
+----
      <?php 
      $record = NULL;
      //Get the record from either the item or collection level
@@ -127,11 +236,13 @@ These changes make the image float to the left of the titles (or a space will be
          }
      }
      ?>
+  ----
 
-3. Add this to the style.css:
-
+  Add this to the style.css:
+  ----
     .show .item-relation img {
         width: 150px;
         height: 150px;
         margin-bottom: 10px;
     }
+----
