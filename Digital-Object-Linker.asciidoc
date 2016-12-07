@@ -62,16 +62,16 @@ In this example, the thumb image is displayed and it links to the full item reco
 			else {
 				$link = "<div class=\"item-relation\">" . link_to_item ("<img src=\"" . $thumblink . "\" alt=\"" . $thumblink .  "\" height=\"$size\"/>") . "</div>";
 			}
-			return $link;
+			echo $link;
 		}
 		elseif (!empty($fulllink))
 		{
 			if ($fullimagewidth > $fullimageheight)
 			{
-				return "<div class=\"item-relation\">" . link_to_item ("<img src=\"" . $fulllink . "\" alt=\"" . $fulllink .  "\" width=\"$size\"/>") . "</div>";
+				echo "<div class=\"item-relation\">" . link_to_item ("<img src=\"" . $fulllink . "\" alt=\"" . $fulllink .  "\" width=\"$size\"/>") . "</div>";
 			}
 			else {
-				return "<div class=\"item-relation\">" . link_to_item("<img src=\"" . $fulllink . "\" alt=\"" . $fulllink .  "\" height=\"$size\"/>") . "</div>";
+				echo "<div class=\"item-relation\">" . link_to_item("<img src=\"" . $fulllink . "\" alt=\"" . $fulllink .  "\" height=\"$size\"/>") . "</div>";
 			}
 		}
 	}
